@@ -4,7 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { PencilIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogClose,
@@ -58,9 +58,9 @@ export function ProfileCard({ profile }: ProfileCardProps) {
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>{profile?.industry ?? "Brak profilu firmy"}</CardTitle>
-        <CardAction>
+      <CardHeader className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <CardTitle className="min-w-0">{profile?.industry ?? "Brak profilu firmy"}</CardTitle>
+        <div className="shrink-0">
           <Button variant="outline" size="sm" onClick={() => setIsOpen(true)}>
             <PencilIcon />
             Edytuj profil
@@ -106,7 +106,7 @@ export function ProfileCard({ profile }: ProfileCardProps) {
               </form>
             </DialogContent>
           </Dialog>
-        </CardAction>
+        </div>
       </CardHeader>
       {profile && (
         <CardContent className="flex flex-col gap-3">
