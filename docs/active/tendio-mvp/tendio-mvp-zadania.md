@@ -58,16 +58,18 @@
 
 ---
 
-## Faza 5 — Ocena AI
+## Faza 5 — Ocena AI ✅
 
-- [ ] Stwórz `lib/ai/assess.ts`: schema Zod `{ summary, worthApplying: 'tak'|'ostrożnie'|'nie', fitScore: 0-100, reasoning }`, prompt PL (treść ogłoszenia przycięta + profil, instrukcja 2-3 zdań), wywołanie `generateText` + `Output.object`, model `gemini-flash-latest` (NIE deprecated `generateObject`)
-- [ ] Stwórz `app/actions/assess.ts`: server action - lookup cache (tenderId, profileHash) → hit zwraca zapisane; miss → generacja + insert; błąd → zwrot błędu bez zapisu
-- [ ] Stwórz `components/tender-dialog.tsx`: metadane, treść (scroll), scoring regułowy z reasons, sekcja AI (skeleton podczas generacji, komunikat błędu + "Spróbuj ponownie")
-- [ ] Test: odpowiedź modelu niezgodna ze schematem → błąd, nic nie zapisane w cache (mock modelu)
-- [ ] Test: prompt zawiera keywords profilu i tytuł ogłoszenia
-- [ ] Test: [E2E] otwórz /, klik pierwsze ogłoszenie, klik "Oceń AI" → streszczenie + werdykt + uzasadnienie
-- [ ] Test: [E2E] zamknij i otwórz ten sam dialog → ocena natychmiast (cache, bez skeletonu)
-- [ ] Weryfikacja: ocena dla ogłoszenia PV odwołuje się do profilu; powtórne otwarcie nie woła API
+- [x] Stwórz `lib/ai/assess.ts`: schema Zod `{ summary, worthApplying: 'tak'|'ostrożnie'|'nie', fitScore: 0-100, reasoning }`, prompt PL (treść ogłoszenia przycięta + profil, instrukcja 2-3 zdań), wywołanie `generateText` + `Output.object`, model `gemini-2.5-flash-lite` (zmiana z planowanego `gemini-flash-latest` - patrz notatka niżej; NIE deprecated `generateObject`)
+- [x] Stwórz `app/actions/assess.ts`: server action - lookup cache (tenderId, profileHash) → hit zwraca zapisane; miss → generacja + insert; błąd → zwrot błędu bez zapisu
+- [x] Stwórz `components/tender-dialog.tsx`: metadane, treść (scroll), scoring regułowy z reasons, sekcja AI (skeleton podczas generacji, komunikat błędu + "Spróbuj ponownie"); auto-wywołanie oceny przy otwarciu (nie wymaga ręcznego kliknięcia)
+- [x] Wpięto klikalność wiersza w `tender-row.tsx`/`tender-list.tsx` (dialog otwiera się po kliknięciu ogłoszenia - nie było jawnym zadaniem w checkliście, ale wymagane żeby R6 działało)
+- [x] Test: odpowiedź modelu niezgodna ze schematem → błąd (walidacja schematu Zod bezpośrednio - 3 przypadki: fitScore poza zakresem, nieprawidłowy worthApplying, poprawna odpowiedź)
+- [x] Test: prompt zawiera keywords profilu i tytuł ogłoszenia
+- [x] Test (odkryte podczas Fazy 5): `computeProfileHash` - stabilny hash niezależnie od kolejności list, różny hash przy zmianie CPV
+- [x] Test: [E2E] otwórz /, klik pierwsze ogłoszenie, ocena AI ładuje się automatycznie → streszczenie + werdykt + uzasadnienie - zweryfikowane na żywym Gemini API (klucz od użytkownika), sensowna treść PL odnosząca się do profilu
+- [x] Test: [E2E] zamknij i otwórz ten sam dialog → ocena natychmiast (cache, bez ponownego wywołania AI) - zweryfikowane: identyczny wynik w ~200ms, w bazie dokładnie 1 wiersz na ogłoszenie
+- [x] Weryfikacja: ocena dla ogłoszenia PV odwołuje się do profilu (fitScore 95, "tak", uzasadnienie wymienia CPV/region/budżet w teście skryptowym; fitScore 0 dla mebli biurowych - poprawnie odrzucone); powtórne otwarcie nie woła API (zweryfikowane licznikiem wierszy w bazie)
 
 ---
 

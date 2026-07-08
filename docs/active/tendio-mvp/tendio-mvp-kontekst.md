@@ -1,7 +1,7 @@
 # Tendio MVP - dopasowanie przetargów z oceną AI — Kontekst
 
 **Branch:** `feature/tendio-mvp`
-**Ostatnia aktualizacja:** 2026-07-08 (Faza 4 ukończona)
+**Ostatnia aktualizacja:** 2026-07-08 (Faza 5 ukończona)
 
 ## Powiązane pliki
 
@@ -23,7 +23,8 @@
 - **BUG w BZP API (odkryty i obejście w Fazie 2): `PageNumber` jest całkowicie ignorowany.** Zweryfikowane na żywo 2026-07-08: strony 1, 2 i 999 zwracają identyczny pierwszy rekord - serwer nie implementuje paginacji mimo przyjmowania parametru. Max `PageSize=500` (walidacja API), sortowanie odpowiedzi rosnąco po `publicationDate` (najstarsze najpierw w oknie). Naiwna pętla po stronach (pierwotne podejście z planu) powodowała pobranie tego samego rekordu 20x - w bazie lądowało tylko ~100 unikalnych mimo "fetched: 2000". **Rozwiązanie:** `lib/sources/bzp.ts` implementuje adaptacyjne okno czasowe - startuje od 3h, podwaja aż wynik osiągnie limit 500 (sygnał obcięcia), używa ostatniego kompletnego (nieobciętego) okna. Gwarantuje brak luk i maksymalną świeżość bez potrzeby działającej paginacji. To dokładnie scenariusz "API sprawia problem" z treści zadania - materiał do Looma.
 - **Województwo z BZP NIE jest kodem NUTS.** `organizationProvince` to własny schemat UZP: `PL02`..`PL32` w kolejności alfabetycznej województw (krok 2), np. `PL04`=kujawsko-pomorskie, `PL30`=wielkopolskie. Zweryfikowane na >100 żywych rekordach. Mapa w `lib/sources/province-map.ts` (`BZP_PROVINCE_MAP`). TED natomiast używa prawdziwych kodów NUTS (`place-of-performance`, np. "PL416") - osobna mapa po prefiksie NUTS2 (`TED_NUTS2_PROVINCE_MAP`).
 - **TED**: POST `https://api.ted.europa.eu/v3/notices/search`, body `{ query, fields, page, limit }`; expert query: `(place-of-performance IN (POL)) AND (publication-date >= YYYYMMDD)`; bez filtra CPV w ingest (filtruje scoring, nie ingest). `notice-title`/`buyer-name` to słowniki językowe - klucz `pol`, fallback `eng`. Klucz: `publication-number`. Link: `links.html.POL`.
-- **AI SDK v7: `generateObject` DEPRECATED** - używać `generateText` + `Output.object({ schema })` z `'ai'`, wynik w `result.output`. Model: `google('gemini-flash-latest')`.
+- **AI SDK v7: `generateObject` DEPRECATED** - używać `generateText` + `Output.object({ schema })` z `'ai'`, wynik w `result.output` (typ bezpośredni, NIE Promise - to `StreamTextResult.output` jest Promise). Zweryfikowane 2026-07-08 na żywym API.
+- **Model Gemini: `gemini-flash-latest` i `gemini-2.0-flash*` NIE działają na darmowym tierze klucza testowego** - zwracają "high demand"/"quota exceeded, limit: 0". Działający model: `gemini-2.5-flash-lite` (i `gemini-2.5-flash`) - zweryfikowane bezpośrednim wywołaniem API. Klucz API użytkownika miał format `AQ.Ab8...` (nie standardowy `AIzaSy...`) - działa mimo nietypowego formatu.
 - **Wspólny znormalizowany typ ogłoszenia**: mapery czyste, upsert po (source, sourceId).
 - **Scoring**: czysta funkcja, wagi CPV (prefiksowo) > keywords ≈ region > budżet; brak wartości zamówienia NIE karze. Ranking w pamięci (skala ~setki rekordów).
 - **Cache AI po (tenderId, profileHash)** - zmiana profilu inwaliduje bez migracji; martwe wiersze zostają (OK).
@@ -60,6 +61,14 @@
 - Base UI `Dialog` sterowany kontrolowanym stanem (`open`/`onOpenChange`) - przycisk otwierający NIE musi być `DialogTrigger`, wystarczy zwykły `Button` z `onClick={() => setIsOpen(true)}` jako rodzeństwo (nie dziecko) komponentu `Dialog`.
 - Pełny flow zweryfikowany przez `agent-browser` na żywym dev serverze: profil, ranking, search, pusty wynik, refresh+toast, edycja profilu+re-ranking - wszystko działa poprawnie po naprawie buga z search.
 - Po testach E2E profil w lokalnej bazie przywrócony do oryginalnych 4 kodów CPV Nexor (test tymczasowo zmieniał na 1 kod).
+
+## Notatki z Fazy 5
+
+- **Reset stanu przy zmianie ogłoszenia w dialogu: `key={tender.id}` zamiast ręcznego `setState` w efekcie.** React Compiler ESLint (`react-hooks/set-state-in-effect`) blokuje synchroniczne wywołania `setState` na początku efektu (cascading renders). Rozwiązanie: wydzielony `TenderDialogBody` renderowany z `key={tender.id}` - React remountuje komponent przy zmianie ogłoszenia, dając świeży stan początkowy bez potrzeby ręcznego resetu.
+- **Ocena AI auto-wywoływana przy otwarciu dialogu** (nie czeka na klik użytkownika) - zgodnie z wymaganym zachowaniem cache ("otwórz ponownie → natychmiast bez skeletonu").
+- Klikalność wiersza (`onClick` na `Card` w `tender-row.tsx`) wymagała `e.stopPropagation()` na linku "Zobacz ogłoszenie", żeby klik w link nie otwierał też dialogu.
+- Pełny flow zweryfikowany na żywym Gemini API przez `agent-browser`: ocena PV (fitScore 65, "ostrożnie", sensowne uzasadnienie) w ~kilka sekund, ponowne otwarcie tego samego ogłoszenia → identyczny wynik w ~200ms (cache). Baza: dokładnie 1 wiersz `ai_assessments` na ogłoszenie mimo wielokrotnego otwierania.
+- Klucz `GOOGLE_GENERATIVE_AI_API_KEY` użytkownika zapisany w `.env.local` (gitignored) - będzie potrzebny też jako zmienna środowiskowa na Vercel w Fazie 6.
 
 ## Zależności
 

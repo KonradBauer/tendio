@@ -28,9 +28,18 @@ function formatDeadline(iso: string | null): string {
   return new Date(iso).toLocaleDateString("pl-PL", { year: "numeric", month: "long", day: "numeric" });
 }
 
-export function TenderRow({ tender }: { tender: TenderListItem }) {
+interface TenderRowProps {
+  tender: TenderListItem;
+  onClick?: () => void;
+}
+
+export function TenderRow({ tender, onClick }: TenderRowProps) {
   return (
-    <Card size="sm">
+    <Card
+      size="sm"
+      onClick={onClick}
+      className={onClick ? "cursor-pointer transition-colors hover:bg-muted/50" : undefined}
+    >
       <CardContent className="flex flex-col gap-2">
         <div className="flex items-start justify-between gap-3">
           <h3 className="text-sm font-medium leading-snug">{tender.title}</h3>
@@ -58,6 +67,7 @@ export function TenderRow({ tender }: { tender: TenderListItem }) {
             href={tender.url}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
             className="flex w-fit items-center gap-1 text-xs text-primary hover:underline"
           >
             Zobacz ogłoszenie

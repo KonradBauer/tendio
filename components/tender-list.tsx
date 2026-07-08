@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { TenderRow, type TenderListItem } from "@/components/tender-row";
+import { TenderDialog } from "@/components/tender-dialog";
 import { cn } from "@/lib/utils";
 
 const MATCH_THRESHOLD = 1;
@@ -20,6 +21,7 @@ export function TenderList({ tenders }: TenderListProps) {
   const [search, setSearch] = useState("");
   const [onlyMatching, setOnlyMatching] = useState(false);
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>("all");
+  const [selectedTender, setSelectedTender] = useState<TenderListItem | null>(null);
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -82,10 +84,17 @@ export function TenderList({ tenders }: TenderListProps) {
       ) : (
         <div className="flex flex-col gap-2">
           {filtered.map((tender) => (
-            <TenderRow key={tender.id} tender={tender} />
+            <TenderRow key={tender.id} tender={tender} onClick={() => setSelectedTender(tender)} />
           ))}
         </div>
       )}
+
+      <TenderDialog
+        tender={selectedTender}
+        onOpenChange={(open) => {
+          if (!open) setSelectedTender(null);
+        }}
+      />
     </div>
   );
 }

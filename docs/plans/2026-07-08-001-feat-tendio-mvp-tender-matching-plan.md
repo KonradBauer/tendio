@@ -54,7 +54,7 @@ Zob. źródło - bez: auth, powiadomień, archiwum/historii, parsowania załącz
 - Odpowiedź: `{ notices: [...], totalNoticeCount, iterationNextToken }`. Pola: `publication-number` (identyfikator), `notice-title` i `buyer-name` jako słowniki językowe (brać klucz `pol`, fallback `eng`), `classification-cpv` (tablica), `place-of-performance` (tablica NUTS, np. "PL416"), `publication-date`, `links.html.POL` (link do ogłoszenia).
 - Pola deadline/wartość: testowane nazwy (`deadline-receipt-tender-date-lot`, `estimated-value-lot`) zwróciły null - dokładne nazwy do ustalenia w implementacji; MVP działa bez nich.
 
-**AI SDK v7 (7.0.18)** - `generateObject` jest DEPRECATED. Poprawne API: `import { generateText, Output } from 'ai'` + `generateText({ model, output: Output.object({ schema: <zod> }), prompt })`, wynik typowany w `result.output`. Provider: `@ai-sdk/google` 4.0.10, model `gemini-flash-latest` (darmowy tier), env `GOOGLE_GENERATIVE_AI_API_KEY`.
+**AI SDK v7 (7.0.18)** - `generateObject` jest DEPRECATED. Poprawne API: `import { generateText, Output } from 'ai'` + `generateText({ model, output: Output.object({ schema: <zod> }), prompt })`, wynik typowany w `result.output` (bezpośrednia wartość, NIE Promise - zweryfikowane w Fazie 5). Provider: `@ai-sdk/google` 4.0.10, env `GOOGLE_GENERATIVE_AI_API_KEY`. Model: `gemini-2.5-flash-lite` - zweryfikowane 2026-07-08 na żywym API, że `gemini-flash-latest` i `gemini-2.0-flash*` zwracają błędy darmowego tieru (quota limit 0 / high demand) na koncie testowym.
 
 **Next 16.2.10** (lokalne docs `node_modules/next/dist/docs/`): route handlers `route.ts` z Web Request/Response, GET niecache'owany domyślnie; `cacheComponents` jest opt-in - NIE włączamy; `proxy.ts` zamiast `middleware.ts` (nie potrzebujemy); server actions standardowo.
 
@@ -79,7 +79,7 @@ Zob. źródło - bez: auth, powiadomień, archiwum/historii, parsowania załącz
 
 - Endpoint BZP: `/notice` z wymaganymi NoticeType + zakresem dat (zweryfikowane curl-em, treść zadania podaje URL zwracający 404).
 - Structured output w AI SDK v7: `generateText` + `Output.object` (generateObject deprecated).
-- Model AI: `gemini-flash-latest` - darmowy tier, wystarcza do streszczeń.
+- Model AI: `gemini-2.5-flash-lite` - darmowy tier, wystarcza do streszczeń (patrz notatka wyżej o zmianie modelu).
 - Scoring: deterministyczny, wagi CPV > keywords ≈ region > budżet, brak danych nie karze.
 
 ### Odroczone do implementacji
@@ -204,7 +204,7 @@ Zob. źródło - bez: auth, powiadomień, archiwum/historii, parsowania załącz
 **Weryfikacja:**
 - Flow z Looma klikalny: profil → lista → filtr; czytelne dlaczego coś pasuje.
 
-- [ ] **Unit 5: Dialog szczegółów + ocena AI z cache**
+- [x] **Unit 5: Dialog szczegółów + ocena AI z cache**
 
 **Cel:** Klik w ogłoszenie otwiera szczegóły; przycisk uruchamia ocenę AI (streszczenie + "czy warto startować"), wynik zapisany i pokazywany z cache.
 
@@ -218,7 +218,7 @@ Zob. źródło - bez: auth, powiadomień, archiwum/historii, parsowania załącz
 - Test (e2e): `Scenariusz: ocena AI w dialogu`
 
 **Podejście:**
-- Schema Zod: `{ summary: string, worthApplying: 'tak' | 'ostrożnie' | 'nie', fitScore: number 0-100, reasoning: string }`. Wywołanie: `generateText` + `Output.object` (NIE deprecated `generateObject`), model `gemini-flash-latest`.
+- Schema Zod: `{ summary: string, worthApplying: 'tak' | 'ostrożnie' | 'nie', fitScore: number 0-100, reasoning: string }`. Wywołanie: `generateText` + `Output.object` (NIE deprecated `generateObject`), model `gemini-2.5-flash-lite`.
 - Prompt po polsku: treść ogłoszenia (przycięta) + profil firmy; instrukcja: 2-3 zdania uzasadnienia odnoszące się do treści.
 - Cache: lookup po (tenderId, profileHash); hit → zwrot bez wywołania AI; miss → generacja + insert.
 - Błąd/timeout AI → server action zwraca błąd, dialog pokazuje komunikat + przycisk "Spróbuj ponownie".
