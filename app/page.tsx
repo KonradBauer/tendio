@@ -26,9 +26,16 @@ export default async function Home() {
   }));
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-8">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold">Tendio</h1>
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-5 px-4 py-8">
+      <div className="flex items-end justify-between gap-3 border-b border-border pb-4">
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight">Tendio</h1>
+          <p className="text-sm text-muted-foreground">
+            {tenders.length > 0
+              ? `${tenders.length} ${tenders.length === 1 ? "ogłoszenie" : "ogłoszeń"} w bazie`
+              : "Dopasowanie przetargów do profilu firmy"}
+          </p>
+        </div>
         <RefreshButton />
       </div>
       <ProfileCard profile={profile} />

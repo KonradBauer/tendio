@@ -45,6 +45,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 resource.md
+report.md
 
 compound-engineering-plugin-main/
 .DS_Store

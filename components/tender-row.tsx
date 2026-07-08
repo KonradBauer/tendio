@@ -1,6 +1,7 @@
-import { ExternalLinkIcon } from "lucide-react";
+import { CalendarIcon, ExternalLinkIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 import type { MatchReason } from "@/lib/matching/score";
 
 const REASON_LABELS: Record<MatchReason["kind"], string> = {
@@ -9,6 +10,9 @@ const REASON_LABELS: Record<MatchReason["kind"], string> = {
   region: "Region",
   budget: "Budżet",
 };
+
+const STRONG_MATCH_THRESHOLD = 60;
+const MODERATE_MATCH_THRESHOLD = 30;
 
 export interface TenderListItem {
   id: number;
@@ -28,12 +32,20 @@ function formatDeadline(iso: string | null): string {
   return new Date(iso).toLocaleDateString("pl-PL", { year: "numeric", month: "long", day: "numeric" });
 }
 
+function scoreBadgeClass(score: number): string {
+  if (score >= STRONG_MATCH_THRESHOLD) return "bg-primary text-primary-foreground";
+  if (score >= MODERATE_MATCH_THRESHOLD) return "bg-primary/15 text-foreground ring-1 ring-primary/40";
+  return "bg-muted text-muted-foreground";
+}
+
 interface TenderRowProps {
   tender: TenderListItem;
   onClick?: () => void;
 }
 
 export function TenderRow({ tender, onClick }: TenderRowProps) {
+  const buyerAndProvince = [tender.buyerName, tender.province].filter(Boolean).join(", ");
+
   return (
     <Card
       size="sm"
@@ -43,15 +55,17 @@ export function TenderRow({ tender, onClick }: TenderRowProps) {
       <CardContent className="flex flex-col gap-2">
         <div className="flex items-start justify-between gap-3">
           <h3 className="text-sm font-medium leading-snug">{tender.title}</h3>
-          <span className="shrink-0 rounded-md bg-primary/10 px-2 py-0.5 text-sm font-semibold text-primary">
+          <span className={cn("shrink-0 rounded-md px-2 py-0.5 text-sm font-semibold", scoreBadgeClass(tender.score))}>
             {tender.score}
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <Badge variant="outline">{tender.source.toUpperCase()}</Badge>
-          {tender.buyerName && <span>{tender.buyerName}</span>}
-          {tender.province && <span>· {tender.province}</span>}
-          <span>· termin składania: {formatDeadline(tender.submissionDeadline)}</span>
+          {buyerAndProvince && <span>{buyerAndProvince}</span>}
+          <span className="flex items-center gap-1">
+            <CalendarIcon className="size-3" />
+            {formatDeadline(tender.submissionDeadline)}
+          </span>
         </div>
         {tender.reasons.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
