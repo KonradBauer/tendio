@@ -5,13 +5,13 @@
 
 ---
 
-## Faza 1 — Fundament danych
+## Faza 1 — Fundament danych ✅
 
-- [ ] Stwórz `lib/db/schema.ts`: tabele `tenders` (source + sourceId unikalny klucz złożony, tytuł, opis tekstowy, cpv JSON, województwo, miasto, zamawiający, wartość nullable, publicationDate, submittingOffersDate, link), `company_profile` (pojedynczy wiersz: branża, keywords JSON, cpv JSON, województwa JSON, budżet min/max), `ai_assessments` (tenderId, profileHash, fitScore, worthApplying, summary, reasoning, createdAt)
-- [ ] Stwórz `lib/db/index.ts` (klient drizzle-orm/libsql z `TURSO_DATABASE_URL` + `TURSO_AUTH_TOKEN`) i `drizzle.config.ts`
-- [ ] Stwórz `lib/db/seed.ts`: idempotentny seed profilu Nexor (keywords, CPV 09331200/45311000/45315300/09332000, wielkopolskie + ościenne, budżet 50k-2M)
-- [ ] Dodaj skrypty `db:push`, `db:seed` do `package.json`; dopisz `CRON_SECRET` do `.env.example`; utwórz `.env.local` z `TURSO_DATABASE_URL=file:local.db` (ręczne)
-- [ ] Weryfikacja: `db:push` tworzy `local.db` bez błędów; seed wstawia profil; ponowny seed nie duplikuje
+- [x] Stwórz `lib/db/schema.ts`: tabele `tenders` (source + sourceId unikalny klucz złożony, tytuł, opis tekstowy, cpv JSON, województwo, miasto, zamawiający, wartość nullable, publicationDate, submittingOffersDate, link), `company_profile` (pojedynczy wiersz: branża, keywords JSON, cpv JSON, województwa JSON, budżet min/max), `ai_assessments` (tenderId, profileHash, fitScore, worthApplying, summary, reasoning, createdAt)
+- [x] Stwórz `lib/db/index.ts` (klient drizzle-orm/libsql z `TURSO_DATABASE_URL` + `TURSO_AUTH_TOKEN`) i `drizzle.config.ts`
+- [x] Stwórz `lib/db/seed.ts`: idempotentny seed profilu Nexor (keywords, CPV 09331200/45311000/45315300/09332000, wielkopolskie + ościenne, budżet 50k-2M)
+- [x] Dodaj skrypty `db:push`, `db:seed` do `package.json`; dopisz `CRON_SECRET` do `.env.example`; utwórz `.env.local` z `TURSO_DATABASE_URL=file:local.db` (ręczne)
+- [x] Weryfikacja: `db:push` tworzy `local.db` bez błędów; seed wstawia profil; ponowny seed nie duplikuje
 
 ---
 

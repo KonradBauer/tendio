@@ -1,7 +1,7 @@
 # Tendio MVP - dopasowanie przetargów z oceną AI — Kontekst
 
 **Branch:** `feature/tendio-mvp`
-**Ostatnia aktualizacja:** 2026-07-08
+**Ostatnia aktualizacja:** 2026-07-08 (Faza 1 ukończona)
 
 ## Powiązane pliki
 
@@ -29,6 +29,13 @@
 - **Testy: Vitest tylko dla czystej logiki** (mapery, scoring, prompt/schema) - UI przez E2E (/agent-browser).
 - **Next 16**: route handlers Web Request/Response, GET niecache'owany domyślnie; `proxy.ts` zamiast middleware (nieużywane). Breaking changes: czytać `node_modules/next/dist/docs/` przed kodowaniem.
 - **Konwencje treści (CLAUDE.md)**: zakaz em dashy w tekstach widocznych, pełne polskie znaki.
+
+## Notatki z Fazy 1
+
+- **Dialekt drizzle-kit dla Turso to `"turso"`** (nie `"sqlite"`), z `dbCredentials: { url, authToken }`. `authToken` MUSI być `undefined` gdy nieużywany (pusty string `""` z `.env.local` wywala walidację drizzle-kit "Please provide required params") - stąd `process.env.TURSO_AUTH_TOKEN || undefined` zarówno w `drizzle.config.ts`, jak i `lib/db/index.ts`.
+- **drizzle-kit CLI i `dotenv/config` ładują tylko plik `.env`**, nie `.env.local` - dodano `dotenv-cli` jako devDependency i skrypty `db:push`/`db:seed` jawnie wskazują `dotenv -e .env.local --`.
+- JSON w SQLite: `text(col, { mode: "json" })` (rekomendacja Drizzle nad `blob` json) dla keywords/cpv/województw.
+- `worthApplying` enum w schemacie zawiera polskie znaki (`'ostrożnie'`) zgodnie z konwencją CLAUDE.md.
 
 ## Zależności
 

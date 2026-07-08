@@ -92,7 +92,7 @@ Zob. źródło - bez: auth, powiadomień, archiwum/historii, parsowania załącz
 
 ## Implementation Units
 
-- [ ] **Unit 1: Schemat danych, klient DB, seed profilu**
+- [x] **Unit 1: Schemat danych, klient DB, seed profilu**
 
 **Cel:** Baza gotowa: tabele ogłoszeń, profilu i ocen AI; klient db; profil Nexor w bazie.
 
