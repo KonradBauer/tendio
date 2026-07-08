@@ -1,0 +1,81 @@
+# Tendio MVP - dopasowanie przetargów z oceną AI — Checklist zadań
+
+**Branch:** `feature/tendio-mvp`
+**Ostatnia aktualizacja:** 2026-07-08
+
+---
+
+## Faza 1 — Fundament danych
+
+- [ ] Stwórz `lib/db/schema.ts`: tabele `tenders` (source + sourceId unikalny klucz złożony, tytuł, opis tekstowy, cpv JSON, województwo, miasto, zamawiający, wartość nullable, publicationDate, submittingOffersDate, link), `company_profile` (pojedynczy wiersz: branża, keywords JSON, cpv JSON, województwa JSON, budżet min/max), `ai_assessments` (tenderId, profileHash, fitScore, worthApplying, summary, reasoning, createdAt)
+- [ ] Stwórz `lib/db/index.ts` (klient drizzle-orm/libsql z `TURSO_DATABASE_URL` + `TURSO_AUTH_TOKEN`) i `drizzle.config.ts`
+- [ ] Stwórz `lib/db/seed.ts`: idempotentny seed profilu Nexor (keywords, CPV 09331200/45311000/45315300/09332000, wielkopolskie + ościenne, budżet 50k-2M)
+- [ ] Dodaj skrypty `db:push`, `db:seed` do `package.json`; dopisz `CRON_SECRET` do `.env.example`; utwórz `.env.local` z `TURSO_DATABASE_URL=file:local.db` (ręczne)
+- [ ] Weryfikacja: `db:push` tworzy `local.db` bez błędów; seed wstawia profil; ponowny seed nie duplikuje
+
+---
+
+## Faza 2 — Ingest BZP + TED
+
+- [ ] Stwórz `lib/sources/types.ts`: znormalizowany typ ogłoszenia + typ wyniku ingestu `{ source, fetched, upserted, error? }`
+- [ ] Stwórz `lib/sources/bzp.ts`: GET `/mo-board/api/v1/notice` (NoticeType=ContractNotice, okno 21 dni, pętla PageNumber aż pusta strona z limitem defensywnym); maper: strip HTML z `htmlBody` (~8k znaków), parse `cpvCode` (defensywnie na wiele kodów), mapa NUTS→województwo
+- [ ] Stwórz `lib/sources/ted.ts`: POST v3/notices/search (query: POL + publication-date 21 dni, bez CPV; fields ograniczone); maper: tytuł/buyer z klucza `pol` fallback `eng`, place-of-performance → województwo lub null przy "POL"
+- [ ] Stwórz `lib/sources/ingest.ts`: orkiestracja obu źródeł (awaria jednego nie przerywa drugiego), upsert po (source, sourceId)
+- [ ] Stwórz `app/api/refresh/route.ts`: POST (z UI, bez auth - świadomie) + GET (cron, wymaga `Authorization: Bearer CRON_SECRET`), zwraca wynik per źródło
+- [ ] Skonfiguruj Vitest (`vitest.config.ts`, skrypt `test`); zapisz fixture'y z realnych odpowiedzi BZP i TED
+- [ ] Test: maper BZP - pełny rekord fixture → znormalizowany obiekt (id, tytuł, PL41→wielkopolskie, CPV sparsowane, opis bez tagów HTML)
+- [ ] Test: maper BZP - brak `htmlBody`/`cpvCode` nie wywala mapera
+- [ ] Test: maper TED - słownik bez `pol` → fallback `eng`; "POL" → brak konkretnego województwa
+- [ ] Test: orkiestracja - błąd fetch jednego źródła → drugie przetworzone, error w wyniku (mock fetch)
+- [ ] Weryfikacja: ręczne wywołanie refresh zapełnia bazę realnymi ogłoszeniami z obu źródeł; ponowne wywołanie nie duplikuje
+
+---
+
+## Faza 3 — Scoring i profil
+
+- [ ] Test: napisz `lib/matching/__tests__/score.test.ts` PRZED implementacją (test-first) - scenariusze: PV/wielkopolskie/09331200 wyżej niż meble/mazowieckie; prefiks CPV (45311200 pasuje do 45311000); keyword case-insensitive w opisie; brak wartości = brak kary budżetowej i brak reason 'budget'; poprawne reasons per kryterium
+- [ ] Stwórz `lib/matching/score.ts`: `scoreTender(profile, tender) → { score: 0-100, reasons: MatchReason[] }`, reasons `{ kind: 'cpv'|'keyword'|'region'|'budget', label }`
+- [ ] Stwórz `lib/queries.ts`: pobranie profilu + lista ogłoszeń scorowana w pamięci, posortowana malejąco
+- [ ] Stwórz `app/actions.ts`: server action zapisu profilu (walidacja Zod) + `revalidatePath('/')`
+- [ ] Weryfikacja: testy przechodzą; na realnych danych top listy to elektryka/PV/oświetlenie, nie meble
+
+---
+
+## Faza 4 — Dashboard
+
+- [ ] Zmodyfikuj `app/page.tsx`: server component - fetch profil + ranking, layout dashboardu
+- [ ] Zmodyfikuj `app/layout.tsx`: tytuł "Tendio", Toaster (sonner)
+- [ ] Stwórz `components/profile-card.tsx`: podgląd profilu + dialog edycji (branża, keywords, CPV, województwa, budżet)
+- [ ] Stwórz `components/tender-list.tsx` (client: search tekstowy + filtr "tylko dopasowane" + filtr źródła BZP/TED, komunikat braku wyników) i `components/tender-row.tsx` (tytuł, zamawiający, województwo, deadline, score + badge reasons, link do źródła)
+- [ ] Stwórz `components/refresh-button.tsx`: POST /api/refresh, toast z wynikiem per źródło (w tym błędy częściowe), `router.refresh()`
+- [ ] Dodaj stan pusty bazy: karta "Brak ogłoszeń - kliknij Odśwież"
+- [ ] Test: [E2E] otwórz /, sprawdź: profil Nexor widoczny, lista malejąco po score, badge przy top wynikach
+- [ ] Test: [E2E] search "fotowoltaika" zawęża listę; losowy string → komunikat braku wyników
+- [ ] Test: [E2E] klik "Odśwież" → toast z liczbą pobranych
+- [ ] Test: [E2E] edycja profilu (zostaw tylko CPV 09331200) → ranking przeliczony
+- [ ] Weryfikacja: flow z Looma klikalny, czytelne dlaczego ogłoszenie pasuje
+
+---
+
+## Faza 5 — Ocena AI
+
+- [ ] Stwórz `lib/ai/assess.ts`: schema Zod `{ summary, worthApplying: 'tak'|'ostrożnie'|'nie', fitScore: 0-100, reasoning }`, prompt PL (treść ogłoszenia przycięta + profil, instrukcja 2-3 zdań), wywołanie `generateText` + `Output.object`, model `gemini-flash-latest` (NIE deprecated `generateObject`)
+- [ ] Stwórz `app/actions/assess.ts`: server action - lookup cache (tenderId, profileHash) → hit zwraca zapisane; miss → generacja + insert; błąd → zwrot błędu bez zapisu
+- [ ] Stwórz `components/tender-dialog.tsx`: metadane, treść (scroll), scoring regułowy z reasons, sekcja AI (skeleton podczas generacji, komunikat błędu + "Spróbuj ponownie")
+- [ ] Test: odpowiedź modelu niezgodna ze schematem → błąd, nic nie zapisane w cache (mock modelu)
+- [ ] Test: prompt zawiera keywords profilu i tytuł ogłoszenia
+- [ ] Test: [E2E] otwórz /, klik pierwsze ogłoszenie, klik "Oceń AI" → streszczenie + werdykt + uzasadnienie
+- [ ] Test: [E2E] zamknij i otwórz ten sam dialog → ocena natychmiast (cache, bez skeletonu)
+- [ ] Weryfikacja: ocena dla ogłoszenia PV odwołuje się do profilu; powtórne otwarcie nie woła API
+
+---
+
+## Faza 6 — Deploy
+
+- [ ] Stwórz `vercel.json`: cron GET /api/refresh, schedule `0 5 * * *`
+- [ ] Zaktualizuj `README.md`: opis, stack, env, uruchomienie + sekcja "świadome decyzje/odpuszczenia" (materiał pod Looma)
+- [ ] Utwórz bazę Turso, push schematu, seed profilu (ręczne)
+- [ ] Deploy na Vercel + env: `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `GOOGLE_GENERATIVE_AI_API_KEY`, `CRON_SECRET` (ręczne)
+- [ ] Wywołaj refresh na produkcji, żeby baza była pełna od razu (ręczne)
+- [ ] Test: [E2E] produkcyjny URL - pełny flow: lista z danymi, filtr, ocena AI
+- [ ] Weryfikacja: kryteria akceptacji całości spełnione na produkcyjnym URL-u; build przechodzi; cron widoczny w Vercel
