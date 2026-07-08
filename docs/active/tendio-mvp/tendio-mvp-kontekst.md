@@ -1,7 +1,7 @@
 # Tendio MVP - dopasowanie przetargów z oceną AI — Kontekst
 
 **Branch:** `feature/tendio-mvp`
-**Ostatnia aktualizacja:** 2026-07-08 (Faza 2 ukończona)
+**Ostatnia aktualizacja:** 2026-07-08 (Faza 3 ukończona)
 
 ## Powiązane pliki
 
@@ -45,6 +45,13 @@
 - Podczas testów wielokrotnych wywołań pod rząd TED API raz zwrócił `429` (rate limit) - dokładnie scenariusz obsłużony przez R7 (błąd jednego źródła nie blokuje drugiego). `MAX_PAGES` dla TED zmniejszone z 20 do 5, żeby ograniczyć ryzyko przy normalnym użytkowaniu (refresh z UI/crona, nie stress test).
 - Realny smoke test na żywych danych (2026-07-08): BZP ~25-26 rekordów (bieżące realne okno), TED 500 rekordów; drugie wywołanie refresh nie zduplikowało rekordów (upsert po `source`+`sourceId` działa poprawnie).
 - `onConflictDoUpdate({ target: [tenders.source, tenders.sourceId], ... })` - drizzle-orm poprawnie obsługuje złożony klucz unikalny jako target.
+
+## Notatki z Fazy 3
+
+- Wagi scoringu: CPV 40, keyword 25, region 25, budżet 10 (suma=100 gdy wszystko trafione). Dopasowanie CPV po "znaczącym prefiksie" (obcięte końcowe zera profilowego kodu, np. 45311000→"45311", sprawdzane przez `startsWith` na kodzie ogłoszenia) - matematycznie zgodne z hierarchiczną strukturą CPV (klasa/kategoria).
+- `getRankedTenders()` zwraca 0 punktów i pustą listę `reasons` gdy profil jeszcze nie istnieje (nie wywala się).
+- Zapis profilu (`app/actions.ts`) obsługuje zarówno insert (pierwszy zapis) jak i update (po `id`, bo profil to pojedynczy wiersz) - `db.update(...).where()` bez warunku był błędem, poprawione na `eq(companyProfile.id, existing.id)`.
+- Sanity check na 526 realnych ogłoszeniach z bazy (z Fazy 2): top wyniki (score 65) to instalacje elektryczne/fotowoltaika/OZE w pasujących województwach, dół (score 0) to niepowiązane kategorie (sprzęt medyczny, samochody, sprzęt laboratoryjny) - scoring działa zgodnie z oczekiwaniami.
 
 ## Zależności
 

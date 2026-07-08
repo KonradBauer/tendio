@@ -32,13 +32,13 @@
 
 ---
 
-## Faza 3 — Scoring i profil
+## Faza 3 — Scoring i profil ✅
 
-- [ ] Test: napisz `lib/matching/__tests__/score.test.ts` PRZED implementacją (test-first) - scenariusze: PV/wielkopolskie/09331200 wyżej niż meble/mazowieckie; prefiks CPV (45311200 pasuje do 45311000); keyword case-insensitive w opisie; brak wartości = brak kary budżetowej i brak reason 'budget'; poprawne reasons per kryterium
-- [ ] Stwórz `lib/matching/score.ts`: `scoreTender(profile, tender) → { score: 0-100, reasons: MatchReason[] }`, reasons `{ kind: 'cpv'|'keyword'|'region'|'budget', label }`
-- [ ] Stwórz `lib/queries.ts`: pobranie profilu + lista ogłoszeń scorowana w pamięci, posortowana malejąco
-- [ ] Stwórz `app/actions.ts`: server action zapisu profilu (walidacja Zod) + `revalidatePath('/')`
-- [ ] Weryfikacja: testy przechodzą; na realnych danych top listy to elektryka/PV/oświetlenie, nie meble
+- [x] Test: napisz `lib/matching/__tests__/score.test.ts` PRZED implementacją (test-first) - scenariusze: PV/wielkopolskie/09331200 wyżej niż meble/mazowieckie; prefiks CPV (45311200 pasuje do 45311000); keyword case-insensitive w opisie; brak wartości = brak kary budżetowej i brak reason 'budget'; poprawne reasons per kryterium
+- [x] Stwórz `lib/matching/score.ts`: `scoreTender(profile, tender) → { score: 0-100, reasons: MatchReason[] }`, reasons `{ kind: 'cpv'|'keyword'|'region'|'budget', label }`
+- [x] Stwórz `lib/queries.ts`: pobranie profilu + lista ogłoszeń scorowana w pamięci, posortowana malejąco
+- [x] Stwórz `app/actions.ts`: server action zapisu profilu (walidacja Zod) + `revalidatePath('/')`
+- [x] Weryfikacja: testy przechodzą (6/6); na realnych danych (526 ogłoszeń z bazy) top listy to elektryka/PV/OZE w pasujących regionach (score 65), dół to sprzęt medyczny/samochody/inne niepowiązane (score 0)
 
 ---
 

@@ -143,7 +143,7 @@ Zob. źródło - bez: auth, powiadomień, archiwum/historii, parsowania załącz
 **Weryfikacja:**
 - Ręczne wywołanie refresh zapełnia bazę realnymi ogłoszeniami z obu źródeł; ponowne wywołanie nie duplikuje.
 
-- [ ] **Unit 3: Scoring regułowy + zapytanie rankingowe + akcje profilu**
+- [x] **Unit 3: Scoring regułowy + zapytanie rankingowe + akcje profilu**
 
 **Cel:** Funkcja scoringu z powodami dopasowania, posortowana lista dla UI, edycja profilu.
 
