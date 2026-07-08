@@ -1,7 +1,7 @@
 # Tendio MVP - dopasowanie przetargów z oceną AI — Kontekst
 
 **Branch:** `feature/tendio-mvp`
-**Ostatnia aktualizacja:** 2026-07-08 (Faza 3 ukończona)
+**Ostatnia aktualizacja:** 2026-07-08 (Faza 4 ukończona)
 
 ## Powiązane pliki
 
@@ -52,6 +52,14 @@
 - `getRankedTenders()` zwraca 0 punktów i pustą listę `reasons` gdy profil jeszcze nie istnieje (nie wywala się).
 - Zapis profilu (`app/actions.ts`) obsługuje zarówno insert (pierwszy zapis) jak i update (po `id`, bo profil to pojedynczy wiersz) - `db.update(...).where()` bez warunku był błędem, poprawione na `eq(companyProfile.id, existing.id)`.
 - Sanity check na 526 realnych ogłoszeniach z bazy (z Fazy 2): top wyniki (score 65) to instalacje elektryczne/fotowoltaika/OZE w pasujących województwach, dół (score 0) to niepowiązane kategorie (sprzęt medyczny, samochody, sprzęt laboratoryjny) - scoring działa zgodnie z oczekiwaniami.
+
+## Notatki z Fazy 4
+
+- **`app/page.tsx` wymaga `export const dynamic = "force-dynamic"`.** Bez tego Next 16 (bez `cacheComponents`) prerenderuje stronę raz przy buildzie, bo nie wykrywa wywołań do bazy (Drizzle/libsql) jako źródła dynamiczności - wykrywa tylko `fetch()`/`cookies()`/`headers()`. Skutek bez tej flagi: przycisk "Odśwież" i edycja profilu nie pokazywałyby nowych danych na produkcji (`next build && next start`/Vercel) - w `next dev` problem jest niewidoczny, bo dev server zawsze renderuje na żywo. Wykryte przez inspekcję outputu `next build` (strona oznaczona `○` zamiast `ƒ`), nie przez runtime error.
+- **Bug znaleziony przez E2E (agent-browser): wyszukiwarka sprawdzała tylko `tender.title`.** Zapytanie "fotowoltaika" (dokładnie słowo kluczowe z profilu) dawało 0 wyników, mimo że lista miała mnóstwo trafień PV - bo tytuły zawierają odmienione formy ("fotowoltaicznych", "fotoelektryczne"), nie dokładnie "fotowoltaika". Naprawione częściowo: `TenderListItem` niesie teraz `description`, filtr sprawdza `title + description`. Pozostałe ograniczenie (świadomie zaakceptowane, nie naprawiane): to nadal dosłowne dopasowanie substring, bez stemmingu - polska odmiana słów (np. szukanie dokładnie "fotowoltaika" nominatiwu) może nie trafić w tytuł zawierający tylko formy przymiotnikowe. Materiał do wideo "co odpuściłem".
+- Base UI `Dialog` sterowany kontrolowanym stanem (`open`/`onOpenChange`) - przycisk otwierający NIE musi być `DialogTrigger`, wystarczy zwykły `Button` z `onClick={() => setIsOpen(true)}` jako rodzeństwo (nie dziecko) komponentu `Dialog`.
+- Pełny flow zweryfikowany przez `agent-browser` na żywym dev serverze: profil, ranking, search, pusty wynik, refresh+toast, edycja profilu+re-ranking - wszystko działa poprawnie po naprawie buga z search.
+- Po testach E2E profil w lokalnej bazie przywrócony do oryginalnych 4 kodów CPV Nexor (test tymczasowo zmieniał na 1 kod).
 
 ## Zależności
 

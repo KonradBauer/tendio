@@ -173,7 +173,7 @@ Zob. źródło - bez: auth, powiadomień, archiwum/historii, parsowania załącz
 **Weryfikacja:**
 - Testy przechodzą; na realnych danych top listy to elektryka/PV/oświetlenie, nie meble.
 
-- [ ] **Unit 4: Dashboard - lista rankingowana, profil, filtr, refresh, stany puste**
+- [x] **Unit 4: Dashboard - lista rankingowana, profil, filtr, refresh, stany puste**
 
 **Cel:** Kompletny front: profil edytowalny, lista z score i badge'ami, wyszukiwarka, przycisk Odśwież, stany puste i błędy.
 

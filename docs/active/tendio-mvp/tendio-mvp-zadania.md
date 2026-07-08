@@ -42,18 +42,18 @@
 
 ---
 
-## Faza 4 — Dashboard
+## Faza 4 — Dashboard ✅
 
-- [ ] Zmodyfikuj `app/page.tsx`: server component - fetch profil + ranking, layout dashboardu
-- [ ] Zmodyfikuj `app/layout.tsx`: tytuł "Tendio", Toaster (sonner)
-- [ ] Stwórz `components/profile-card.tsx`: podgląd profilu + dialog edycji (branża, keywords, CPV, województwa, budżet)
-- [ ] Stwórz `components/tender-list.tsx` (client: search tekstowy + filtr "tylko dopasowane" + filtr źródła BZP/TED, komunikat braku wyników) i `components/tender-row.tsx` (tytuł, zamawiający, województwo, deadline, score + badge reasons, link do źródła)
-- [ ] Stwórz `components/refresh-button.tsx`: POST /api/refresh, toast z wynikiem per źródło (w tym błędy częściowe), `router.refresh()`
-- [ ] Dodaj stan pusty bazy: karta "Brak ogłoszeń - kliknij Odśwież"
-- [ ] Test: [E2E] otwórz /, sprawdź: profil Nexor widoczny, lista malejąco po score, badge przy top wynikach
-- [ ] Test: [E2E] search "fotowoltaika" zawęża listę; losowy string → komunikat braku wyników
-- [ ] Test: [E2E] klik "Odśwież" → toast z liczbą pobranych
-- [ ] Test: [E2E] edycja profilu (zostaw tylko CPV 09331200) → ranking przeliczony
+- [x] Zmodyfikuj `app/page.tsx`: server component - fetch profil + ranking, layout dashboardu (+ `export const dynamic = "force-dynamic"`, patrz notatka niżej)
+- [x] Zmodyfikuj `app/layout.tsx`: tytuł "Tendio", Toaster (sonner)
+- [x] Stwórz `components/profile-card.tsx`: podgląd profilu + dialog edycji (branża, keywords, CPV, województwa, budżet)
+- [x] Stwórz `components/tender-list.tsx` (client: search tekstowy + filtr "tylko dopasowane" + filtr źródła BZP/TED, komunikat braku wyników) i `components/tender-row.tsx` (tytuł, zamawiający, województwo, deadline, score + badge reasons, link do źródła)
+- [x] Stwórz `components/refresh-button.tsx`: POST /api/refresh, toast z wynikiem per źródło (w tym błędy częściowe), `router.refresh()`
+- [x] Dodaj stan pusty bazy: karta "Brak ogłoszeń - kliknij Odśwież"
+- [x] Test: [E2E] otwórz /, sprawdź: profil Nexor widoczny, lista malejąco po score, badge przy top wynikach - zweryfikowane przez agent-browser
+- [x] Test: [E2E] search "fotowoltaika" zawęża listę; losowy string → komunikat braku wyników - zweryfikowane przez agent-browser; **znaleziony i naprawiony bug**: search sprawdzał tylko tytuł, nie opis - dodano `description` do `TenderListItem` i filtra (patrz notatka niżej)
+- [x] Test: [E2E] klik "Odśwież" → toast z liczbą pobranych - zweryfikowane: "Zaktualizowano ogłoszenia (BZP: 22, TED: 500)"
+- [x] Test: [E2E] edycja profilu (zostaw tylko CPV 09331200) → ranking przeliczony - zweryfikowane przez agent-browser, top wynik zmienił się na ogłoszenie z CPV 09331200
 - [ ] Weryfikacja: flow z Looma klikalny, czytelne dlaczego ogłoszenie pasuje
 
 ---
