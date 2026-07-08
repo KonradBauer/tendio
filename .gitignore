@@ -39,3 +39,16 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+resource.md
+
+compound-engineering-plugin-main/
+.DS_Store
+
+# Warsztat Claude (lokalny, nie do zdalnego repo)
+.claude/
+# IDE
+.idea/
+# Raporty robocze AI
+docs/audits/
+docs/gemini/
+docs/ideation/
