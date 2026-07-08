@@ -10,6 +10,7 @@ vi.mock("@ai-sdk/google", () => ({ google: vi.fn((id: string) => ({ modelId: id 
 
 const profile: CompanyProfile = {
   id: 1,
+  name: "Nexor Sp. z o.o.",
   industry: "Instalacje elektryczne i fotowoltaika (OZE)",
   keywords: ["fotowoltaika", "instalacja elektryczna"],
   cpvCodes: ["09331200", "45311000"],
@@ -41,6 +42,7 @@ describe("buildAssessmentPrompt", () => {
   it("zawiera słowa kluczowe profilu i tytuł ogłoszenia", () => {
     const prompt = buildAssessmentPrompt(profile, tender);
 
+    expect(prompt).toContain("Nexor Sp. z o.o.");
     expect(prompt).toContain("fotowoltaika");
     expect(prompt).toContain("instalacja elektryczna");
     expect(prompt).toContain("Montaż paneli fotowoltaicznych na budynku gminnym");

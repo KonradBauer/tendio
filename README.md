@@ -46,6 +46,7 @@ Zobacz `.env.example`:
 
 ## Jak bym to skalował dalej
 
+- Paginacja listy ogłoszeń (cursor-based) z lazy prefetchem kolejnej strony przy zbliżaniu się do końca widoku - obecnie cała lista (setki rekordów) ładuje się i renderuje naraz po stronie klienta; przy dalszym wzroście wolumenu danych ograniczyłoby to czas ładowania i pamięć przeglądarki.
 - Pełnotekstowe wyszukiwanie (np. Postgres `tsvector` / trigram) zamiast dosłownego substring.
 - Kolejka/worker do ingestu zamiast synchronicznego route handlera - równoległe pobieranie wielu okien czasowych z BZP, retry z backoffem dla TED.
 - Powiadomienia (email/webhook) o nowych ogłoszeniach powyżej progu dopasowania.

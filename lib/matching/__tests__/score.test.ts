@@ -4,6 +4,7 @@ import type { CompanyProfile, Tender } from "@/lib/db/schema";
 
 const baseProfile: CompanyProfile = {
   id: 1,
+  name: "Nexor Sp. z o.o.",
   industry: "Instalacje elektryczne i fotowoltaika (OZE)",
   keywords: ["fotowoltaika", "instalacja elektryczna", "panele PV", "pompa ciepła", "oświetlenie", "przyłącze"],
   cpvCodes: ["09331200", "45311000", "45315300", "09332000"],

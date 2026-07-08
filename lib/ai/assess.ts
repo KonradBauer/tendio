@@ -34,6 +34,7 @@ export function buildAssessmentPrompt(profile: CompanyProfile, tender: Tender): 
   return `Jesteś asystentem firmy wykonawczej oceniającym przetargi publiczne.
 
 Profil firmy:
+- Nazwa: ${profile.name}
 - Branża: ${profile.industry}
 - Słowa kluczowe: ${profile.keywords.join(", ")}
 - Kody CPV: ${profile.cpvCodes.join(", ")}

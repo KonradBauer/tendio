@@ -28,6 +28,7 @@ export const tenders = sqliteTable(
 
 export const companyProfile = sqliteTable("company_profile", {
   id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
   industry: text("industry").notNull(),
   keywords: text("keywords", { mode: "json" }).$type<string[]>().notNull(),
   cpvCodes: text("cpv_codes", { mode: "json" }).$type<string[]>().notNull(),

@@ -8,6 +8,7 @@ import { companyProfile } from "@/lib/db/schema";
 import { getCompanyProfile } from "@/lib/queries";
 
 const profileInputSchema = z.object({
+  name: z.string().min(1, "Nazwa firmy jest wymagana"),
   industry: z.string().min(1, "Branża jest wymagana"),
   keywords: z.array(z.string().min(1)).min(1, "Podaj co najmniej jedno słowo kluczowe"),
   cpvCodes: z.array(z.string().regex(/^\d{8}$/, "Kod CPV musi mieć 8 cyfr")).min(1, "Podaj co najmniej jeden kod CPV"),

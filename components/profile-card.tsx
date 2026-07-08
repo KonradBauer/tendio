@@ -4,7 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { PencilIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogClose,
@@ -37,6 +37,7 @@ export function ProfileCard({ profile }: ProfileCardProps) {
   async function handleSubmit(formData: FormData) {
     setIsSaving(true);
     const input: ProfileInput = {
+      name: String(formData.get("name") ?? ""),
       industry: String(formData.get("industry") ?? ""),
       keywords: parseListInput(String(formData.get("keywords") ?? "")),
       cpvCodes: parseListInput(String(formData.get("cpvCodes") ?? "")),
@@ -59,7 +60,10 @@ export function ProfileCard({ profile }: ProfileCardProps) {
   return (
     <Card>
       <CardHeader className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <CardTitle className="min-w-0">{profile?.industry ?? "Brak profilu firmy"}</CardTitle>
+        <div className="min-w-0">
+          <CardTitle>{profile?.name ?? "Brak profilu firmy"}</CardTitle>
+          {profile && <CardDescription>{profile.industry}</CardDescription>}
+        </div>
         <div className="shrink-0">
           <Button variant="outline" size="sm" onClick={() => setIsOpen(true)}>
             <PencilIcon />
@@ -71,6 +75,10 @@ export function ProfileCard({ profile }: ProfileCardProps) {
                 <DialogTitle>Profil firmy</DialogTitle>
               </DialogHeader>
               <form action={handleSubmit} className="flex flex-col gap-3">
+                <label className="flex flex-col gap-1 text-sm">
+                  Nazwa firmy
+                  <Input name="name" defaultValue={profile?.name ?? ""} required />
+                </label>
                 <label className="flex flex-col gap-1 text-sm">
                   Branża
                   <Input name="industry" defaultValue={profile?.industry ?? ""} required />

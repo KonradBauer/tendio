@@ -9,6 +9,7 @@ async function seed() {
   }
 
   await db.insert(companyProfile).values({
+    name: "Nexor Sp. z o.o.",
     industry: "Instalacje elektryczne i fotowoltaika (OZE)",
     keywords: [
       "fotowoltaika",
