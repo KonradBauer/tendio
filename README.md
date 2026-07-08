@@ -1,6 +1,6 @@
 # Tendio
 
-MVP narzędzia, które znajduje firmom przetargi publiczne dopasowane do profilu działalności i ocenia, czy warto w nich startować. Zadanie rekrutacyjne (treść: `resource.md`).
+MVP narzędzia, które znajduje firmom przetargi publiczne dopasowane do profilu działalności i ocenia, czy warto w nich startować.
 
 ## Co robi
 
