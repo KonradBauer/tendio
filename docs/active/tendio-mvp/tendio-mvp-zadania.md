@@ -73,12 +73,12 @@
 
 ---
 
-## Faza 6 — Deploy
+## Faza 6 — Deploy ✅
 
-- [ ] Stwórz `vercel.json`: cron GET /api/refresh, schedule `0 5 * * *`
-- [ ] Zaktualizuj `README.md`: opis, stack, env, uruchomienie + sekcja "świadome decyzje/odpuszczenia" (materiał pod Looma)
-- [ ] Utwórz bazę Turso, push schematu, seed profilu (ręczne)
-- [ ] Deploy na Vercel + env: `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `GOOGLE_GENERATIVE_AI_API_KEY`, `CRON_SECRET` (ręczne)
-- [ ] Wywołaj refresh na produkcji, żeby baza była pełna od razu (ręczne)
-- [ ] Test: [E2E] produkcyjny URL - pełny flow: lista z danymi, filtr, ocena AI
-- [ ] Weryfikacja: kryteria akceptacji całości spełnione na produkcyjnym URL-u; build przechodzi; cron widoczny w Vercel
+- [x] Stwórz `vercel.json`: cron GET /api/refresh, schedule `0 5 * * *`
+- [x] Zaktualizuj `README.md`: opis, stack, env, uruchomienie + sekcja "świadome decyzje/odpuszczenia" (materiał pod Looma)
+- [x] Utwórz bazę Turso, push schematu, seed profilu (ręczne - wykonane przez użytkownika + push/seed uruchomiony ze zdalnymi credentials)
+- [x] Deploy na Vercel + env: `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `GOOGLE_GENERATIVE_AI_API_KEY`, `CRON_SECRET` (ręczne - użytkownik podłączył repo GitHub przez dashboard Vercel) - URL: https://tendio-alpha.vercel.app/
+- [x] Wywołaj refresh na produkcji, żeby baza była pełna od razu (ręczne) - BZP: 461, TED: 500 rekordów
+- [x] Test: [E2E] produkcyjny URL - pełny flow: lista z danymi, filtr, ocena AI - zweryfikowane przez agent-browser na żywym URL-u
+- [x] Weryfikacja: kryteria akceptacji całości spełnione na produkcyjnym URL-u (ranking PV/elektryka > niepasujące, ocena AI z uzasadnieniem, ≥2 źródła, flow klikalny); build przechodzi (22/22 testy); cron skonfigurowany w `vercel.json`

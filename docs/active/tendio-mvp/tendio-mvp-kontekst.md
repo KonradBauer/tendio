@@ -1,7 +1,7 @@
 # Tendio MVP - dopasowanie przetargów z oceną AI — Kontekst
 
 **Branch:** `feature/tendio-mvp`
-**Ostatnia aktualizacja:** 2026-07-08 (Faza 5 ukończona)
+**Ostatnia aktualizacja:** 2026-07-08 (Faza 6 ukończona - MVP wdrożone)
 
 ## Powiązane pliki
 
@@ -69,6 +69,15 @@
 - Klikalność wiersza (`onClick` na `Card` w `tender-row.tsx`) wymagała `e.stopPropagation()` na linku "Zobacz ogłoszenie", żeby klik w link nie otwierał też dialogu.
 - Pełny flow zweryfikowany na żywym Gemini API przez `agent-browser`: ocena PV (fitScore 65, "ostrożnie", sensowne uzasadnienie) w ~kilka sekund, ponowne otwarcie tego samego ogłoszenia → identyczny wynik w ~200ms (cache). Baza: dokładnie 1 wiersz `ai_assessments` na ogłoszenie mimo wielokrotnego otwierania.
 - Klucz `GOOGLE_GENERATIVE_AI_API_KEY` użytkownika zapisany w `.env.local` (gitignored) - będzie potrzebny też jako zmienna środowiskowa na Vercel w Fazie 6.
+
+## Notatki z Fazy 6
+
+- **Produkcyjny URL: https://tendio-alpha.vercel.app/** - deploy przez dashboard Vercel (import repo GitHub `KonradBauer/tendio`, branch `main`).
+- **Turso CLI nie ma natywnego builda na Windows** (tylko macOS/Linux, release GitHub bez artefaktu Windows) - baza produkcyjna założona przez dashboard turso.tech, schemat i seed wypchnięte lokalnie przez `drizzle-kit push` / `tsx lib/db/seed.ts` z tymczasowo ustawionymi zmiennymi środowiskowymi wskazującymi na zdalną bazę (nie zapisane w `.env.local`, które nadal wskazuje na `file:local.db` do dev).
+- **Problem TLS na Windows z narzędziami curl/git używającymi backendu openssl** (ten sam objaw co wcześniej z ezamowienia.gov.pl): `curl` zwracał "SSL certificate problem: unable to get local issuer certificate" dla GitHuba i dla produkcyjnego URL-u Vercel. Obejście: `--ssl-no-revoke` dla curl, `-c http.sslBackend=schannel` dla git (per-komenda, nie zmieniono globalnej konfiguracji). Prawdopodobna przyczyna: lokalny proxy/antywirus przechwytujący TLS.
+- **`node -e` (CommonJS require) z pakietami ESM-first (`ai`, `@ai-sdk/google`) zawiesza się bez błędu** - użyj `tsx` do jednorazowych skryptów testowych zamiast `node -e`.
+- Zmergowano `feature/tendio-mvp` do `main` (fast-forward) i wypchnięto oba branche na GitHub przed podłączeniem Vercel.
+- Seed na produkcyjnej bazie kończy się asercją libuv (`UV_HANDLE_CLOSING`) przy zamykaniu procesu na Windows - to bug w natywnych bindingach libsql przy cleanup, nie w naszej logice; zapis do bazy kończy się sukcesem PRZED crashem (zweryfikowane odczytem z bazy).
 
 ## Zależności
 

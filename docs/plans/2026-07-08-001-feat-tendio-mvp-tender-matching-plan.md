@@ -1,7 +1,7 @@
 ---
 title: "feat: Tendio MVP - tender matching with AI assessment"
 type: feat
-status: active
+status: completed
 date: 2026-07-08
 origin: docs/dev-brainstorms/2026-07-08-mvp-tendio-przetargi-requirements.md
 ---
@@ -233,7 +233,7 @@ Zob. źródło - bez: auth, powiadomień, archiwum/historii, parsowania załącz
 **Weryfikacja:**
 - Ocena dla ogłoszenia PV odwołuje się do profilu (sensowność); powtórne otwarcie nie woła API.
 
-- [ ] **Unit 6: Deploy - Vercel + Turso + cron + finalna weryfikacja**
+- [x] **Unit 6: Deploy - Vercel + Turso + cron + finalna weryfikacja** - https://tendio-alpha.vercel.app/
 
 **Cel:** Aplikacja żyje pod publicznym URL-em na produkcyjnej bazie, cron odświeża dane dziennie.
 
