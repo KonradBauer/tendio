@@ -82,7 +82,7 @@ export function TenderRow({ tender, onClick }: TenderRowProps) {
             target="_blank"
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
-            className="flex w-fit items-center gap-1 text-xs text-primary hover:underline"
+            className="flex w-fit cursor-pointer items-center gap-1 text-xs text-primary hover:underline"
           >
             Zobacz ogłoszenie
             <ExternalLinkIcon className="size-3" />

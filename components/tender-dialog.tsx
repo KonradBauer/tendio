@@ -96,7 +96,7 @@ function TenderDialogBody({ tender }: { tender: TenderListItem }) {
           href={tender.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex w-fit items-center gap-1 text-xs text-primary hover:underline"
+          className="flex w-fit cursor-pointer items-center gap-1 text-xs text-primary hover:underline"
         >
           Zobacz pełne ogłoszenie u źródła
           <ExternalLinkIcon className="size-3" />
