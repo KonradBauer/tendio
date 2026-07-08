@@ -44,9 +44,9 @@ Zob. źródło - bez: auth, powiadomień, archiwum/historii, parsowania załącz
 ### Referencje zewnętrzne (zweryfikowane na żywo 2026-07-08)
 
 **BZP / e-Zamówienia** - endpoint faktycznie `.../mo-board/api/v1/notice` (liczba pojedyncza; `/notices` z treści zadania zwraca 404):
-- GET, bez auth. Wymagane: `NoticeType` (np. `ContractNotice`), `PublicationDateFrom`, `PublicationDateTo` (ISO datetime). Opcjonalne: `PageSize`, `PageNumber`.
-- Odpowiedź: goła tablica JSON. Kluczowe pola: `bzpNumber` (identyfikator do upsertu), `noticeNumber`, `noticeType`, `orderType` (Services/Works/Deliveries), `publicationDate`, `orderObject` (tytuł/przedmiot), `cpvCode` (string "63712400-7 (nazwa)"), `submittingOffersDate` (deadline), `organizationName`, `organizationCity`, `organizationProvince` (kod, np. "PL04" - NIE nazwa województwa), `tenderId` (ocds), `htmlBody` (pełna treść ogłoszenia HTML), `isTenderAmountBelowEU`.
-- Brak nagłówka z total count - paginować aż pusta strona.
+- GET, bez auth. Wymagane: `NoticeType` (np. `ContractNotice`), `PublicationDateFrom`, `PublicationDateTo` (ISO datetime). Opcjonalne: `PageSize` (max 500), `PageNumber`.
+- Odpowiedź: goła tablica JSON. Kluczowe pola: `bzpNumber` (identyfikator do upsertu), `noticeNumber`, `noticeType`, `orderType` (Services/Works/Deliveries), `publicationDate`, `orderObject` (tytuł/przedmiot), `cpvCode` (string "63712400-7 (nazwa)", może zawierać wiele kodów po przecinku), `submittingOffersDate` (deadline), `organizationName`, `organizationCity`, `organizationProvince` (WŁASNY kod UZP `PL02`-`PL32` alfabetycznie, NIE NUTS - zweryfikowane, zob. `lib/sources/province-map.ts`), `tenderId` (ocds), `htmlBody` (pełna treść ogłoszenia HTML), `isTenderAmountBelowEU`.
+- **BUG odkryty w Fazie 2 (2026-07-08): `PageNumber` jest ignorowany przez API** (strony 1/2/999 identyczne). Zaimplementowano obejście - adaptacyjne okno czasowe zamiast paginacji stron, zob. `lib/sources/bzp.ts` i kontekst zadania.
 - Brak jawnego pola wartości zamówienia - ewentualnie w `htmlBody`; nazwa województwa tekstem w `htmlBody` (sekcja 1.5.4).
 
 **TED v3** - POST `https://api.ted.europa.eu/v3/notices/search`, bez auth:
@@ -116,7 +116,7 @@ Zob. źródło - bez: auth, powiadomień, archiwum/historii, parsowania załącz
 **Weryfikacja:**
 - `db:push` tworzy `local.db` bez błędów; seed wstawia profil; ponowny seed nie duplikuje.
 
-- [ ] **Unit 2: Ingest BZP + TED z upsertem i endpoint refresh**
+- [x] **Unit 2: Ingest BZP + TED z upsertem i endpoint refresh**
 
 **Cel:** Jedno wywołanie pobiera ogłoszenia z obu źródeł, normalizuje i upsertuje do bazy; dostępne jako route handler dla przycisku i crona.
 

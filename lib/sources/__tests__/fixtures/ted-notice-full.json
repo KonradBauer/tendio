@@ -1,0 +1,19 @@
+{
+  "publication-number": "424663-2026",
+  "notice-title": {
+    "pol": "Polska - Roboty budowlane w zakresie budowy placówek zdrowotnych - NZP.272.102.2026",
+    "eng": "Poland - Construction work for buildings relating to health"
+  },
+  "buyer-name": {
+    "pol": ["Wojewódzkie Wielospecjalistyczne Centrum Onkologii i Traumatologii im. M. Kopernika w Łodzi"]
+  },
+  "classification-cpv": ["45215100", "45300000", "45400000"],
+  "place-of-performance": ["PL711", "POL"],
+  "publication-date": "2026-06-22+02:00",
+  "links": {
+    "html": {
+      "POL": "https://ted.europa.eu/pl/notice/-/detail/424663-2026",
+      "ENG": "https://ted.europa.eu/en/notice/-/detail/424663-2026"
+    }
+  }
+}

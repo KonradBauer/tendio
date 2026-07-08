@@ -15,19 +15,20 @@
 
 ---
 
-## Faza 2 — Ingest BZP + TED
+## Faza 2 — Ingest BZP + TED ✅
 
-- [ ] Stwórz `lib/sources/types.ts`: znormalizowany typ ogłoszenia + typ wyniku ingestu `{ source, fetched, upserted, error? }`
-- [ ] Stwórz `lib/sources/bzp.ts`: GET `/mo-board/api/v1/notice` (NoticeType=ContractNotice, okno 21 dni, pętla PageNumber aż pusta strona z limitem defensywnym); maper: strip HTML z `htmlBody` (~8k znaków), parse `cpvCode` (defensywnie na wiele kodów), mapa NUTS→województwo
-- [ ] Stwórz `lib/sources/ted.ts`: POST v3/notices/search (query: POL + publication-date 21 dni, bez CPV; fields ograniczone); maper: tytuł/buyer z klucza `pol` fallback `eng`, place-of-performance → województwo lub null przy "POL"
-- [ ] Stwórz `lib/sources/ingest.ts`: orkiestracja obu źródeł (awaria jednego nie przerywa drugiego), upsert po (source, sourceId)
-- [ ] Stwórz `app/api/refresh/route.ts`: POST (z UI, bez auth - świadomie) + GET (cron, wymaga `Authorization: Bearer CRON_SECRET`), zwraca wynik per źródło
-- [ ] Skonfiguruj Vitest (`vitest.config.ts`, skrypt `test`); zapisz fixture'y z realnych odpowiedzi BZP i TED
-- [ ] Test: maper BZP - pełny rekord fixture → znormalizowany obiekt (id, tytuł, PL41→wielkopolskie, CPV sparsowane, opis bez tagów HTML)
-- [ ] Test: maper BZP - brak `htmlBody`/`cpvCode` nie wywala mapera
-- [ ] Test: maper TED - słownik bez `pol` → fallback `eng`; "POL" → brak konkretnego województwa
-- [ ] Test: orkiestracja - błąd fetch jednego źródła → drugie przetworzone, error w wyniku (mock fetch)
-- [ ] Weryfikacja: ręczne wywołanie refresh zapełnia bazę realnymi ogłoszeniami z obu źródeł; ponowne wywołanie nie duplikuje
+- [x] Stwórz `lib/sources/types.ts`: znormalizowany typ ogłoszenia + typ wyniku ingestu `{ source, fetched, upserted, error? }`
+- [x] Stwórz `lib/sources/bzp.ts`: GET `/mo-board/api/v1/notice` (NoticeType=ContractNotice, adaptacyjne okno czasowe zamiast paginacji - patrz notatka niżej); maper: strip HTML z `htmlBody` (~8k znaków), parse `cpvCode` (defensywnie na wiele kodów), mapa własnego kodu prowincji BZP→województwo
+- [x] Stwórz `lib/sources/ted.ts`: POST v3/notices/search (query: POL + publication-date 21 dni, bez CPV; fields ograniczone, max 5 stron defensywnie); maper: tytuł/buyer z klucza `pol` fallback `eng`, place-of-performance → województwo lub null przy "POL"
+- [x] Stwórz `lib/sources/ingest.ts`: orkiestracja obu źródeł (awaria jednego nie przerywa drugiego), upsert po (source, sourceId)
+- [x] Stwórz `app/api/refresh/route.ts`: POST (z UI, bez auth - świadomie) + GET (cron, wymaga `Authorization: Bearer CRON_SECRET`), zwraca wynik per źródło
+- [x] Skonfiguruj Vitest (`vitest.config.ts`, skrypt `test`); zapisz fixture'y z realnych odpowiedzi BZP i TED
+- [x] Test: maper BZP - pełny rekord fixture → znormalizowany obiekt (tytuł, wielkopolskie z kodu PL30, CPV sparsowane, opis bez tagów HTML)
+- [x] Test: maper BZP - brak `htmlBody`/`cpvCode` nie wywala mapera
+- [x] Test: maper TED - słownik bez `pol` → fallback `eng`; "POL" → brak konkretnego województwa
+- [x] Test: orkiestracja - błąd fetch jednego źródła → drugie przetworzone, error w wyniku (mock fetch)
+- [x] Test (odkryte podczas Fazy 2): adaptacyjne okno BZP - poszerza się aż do napotkania limitu, potem używa ostatniego kompletnego wyniku; błąd HTTP rzuca wyjątek
+- [x] Weryfikacja: ręczne wywołanie refresh zapełnia bazę realnymi ogłoszeniami z obu źródeł; ponowne wywołanie nie duplikuje - zweryfikowane ręcznie na żywym API (BZP 26 + TED 500 rekordów, drugie wywołanie bez duplikatów)
 
 ---
 

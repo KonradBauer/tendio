@@ -1,0 +1,22 @@
+{
+  "clientType": "1.1.5",
+  "orderType": "Services",
+  "tenderType": "1.1.2",
+  "noticeType": "ContractNotice",
+  "noticeNumber": "2026/BZP 00326032/01",
+  "bzpNumber": "2026/BZP 00326032",
+  "isTenderAmountBelowEU": true,
+  "publicationDate": "2026-07-07T04:15:13.2431273Z",
+  "orderObject": "Świadczenie usług w zakresie przechowywania pojazdów usuniętych z dróg",
+  "submittingOffersDate": "2026-07-16T07:00:00Z",
+  "procedureResult": null,
+  "organizationName": "Miejski Zarząd Dróg w Toruniu",
+  "organizationCity": "Toruń",
+  "organizationProvince": "PL04",
+  "organizationCountry": "PL",
+  "organizationNationalId": "9562000576",
+  "organizationId": "3329",
+  "tenderId": "ocds-148610-100e3f60-af66-464f-92ff-8aa22d5f3881",
+  "contractors": null,
+  "objectId": null
+}

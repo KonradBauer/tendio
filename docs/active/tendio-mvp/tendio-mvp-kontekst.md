@@ -1,7 +1,7 @@
 # Tendio MVP - dopasowanie przetargów z oceną AI — Kontekst
 
 **Branch:** `feature/tendio-mvp`
-**Ostatnia aktualizacja:** 2026-07-08 (Faza 1 ukończona)
+**Ostatnia aktualizacja:** 2026-07-08 (Faza 2 ukończona)
 
 ## Powiązane pliki
 
@@ -19,7 +19,9 @@
 
 (pełne uzasadnienia: plan techniczny, sekcja "Kluczowe decyzje techniczne" i "Referencje zewnętrzne")
 
-- **BZP endpoint to `/mo-board/api/v1/notice`** (liczba pojedyncza!) - `/notices` z treści zadania zwraca 404. Wymagane: `NoticeType=ContractNotice`, `PublicationDateFrom/To` (ISO). Odpowiedź: goła tablica; brak total count - paginować aż pusta strona. Klucz: `bzpNumber`. Treść w `htmlBody` (strip HTML, przyciąć ~8k znaków). Województwo: `organizationProvince` jako kod NUTS (np. PL41) - statyczna mapa na województwa.
+- **BZP endpoint to `/mo-board/api/v1/notice`** (liczba pojedyncza!) - `/notices` z treści zadania zwraca 404. Wymagane: `NoticeType=ContractNotice`, `PublicationDateFrom/To` (ISO). Klucz: `bzpNumber`. Treść w `htmlBody` (strip HTML, przyciąć ~8k znaków).
+- **BUG w BZP API (odkryty i obejście w Fazie 2): `PageNumber` jest całkowicie ignorowany.** Zweryfikowane na żywo 2026-07-08: strony 1, 2 i 999 zwracają identyczny pierwszy rekord - serwer nie implementuje paginacji mimo przyjmowania parametru. Max `PageSize=500` (walidacja API), sortowanie odpowiedzi rosnąco po `publicationDate` (najstarsze najpierw w oknie). Naiwna pętla po stronach (pierwotne podejście z planu) powodowała pobranie tego samego rekordu 20x - w bazie lądowało tylko ~100 unikalnych mimo "fetched: 2000". **Rozwiązanie:** `lib/sources/bzp.ts` implementuje adaptacyjne okno czasowe - startuje od 3h, podwaja aż wynik osiągnie limit 500 (sygnał obcięcia), używa ostatniego kompletnego (nieobciętego) okna. Gwarantuje brak luk i maksymalną świeżość bez potrzeby działającej paginacji. To dokładnie scenariusz "API sprawia problem" z treści zadania - materiał do Looma.
+- **Województwo z BZP NIE jest kodem NUTS.** `organizationProvince` to własny schemat UZP: `PL02`..`PL32` w kolejności alfabetycznej województw (krok 2), np. `PL04`=kujawsko-pomorskie, `PL30`=wielkopolskie. Zweryfikowane na >100 żywych rekordach. Mapa w `lib/sources/province-map.ts` (`BZP_PROVINCE_MAP`). TED natomiast używa prawdziwych kodów NUTS (`place-of-performance`, np. "PL416") - osobna mapa po prefiksie NUTS2 (`TED_NUTS2_PROVINCE_MAP`).
 - **TED**: POST `https://api.ted.europa.eu/v3/notices/search`, body `{ query, fields, page, limit }`; expert query: `(place-of-performance IN (POL)) AND (publication-date >= YYYYMMDD)`; bez filtra CPV w ingest (filtruje scoring, nie ingest). `notice-title`/`buyer-name` to słowniki językowe - klucz `pol`, fallback `eng`. Klucz: `publication-number`. Link: `links.html.POL`.
 - **AI SDK v7: `generateObject` DEPRECATED** - używać `generateText` + `Output.object({ schema })` z `'ai'`, wynik w `result.output`. Model: `google('gemini-flash-latest')`.
 - **Wspólny znormalizowany typ ogłoszenia**: mapery czyste, upsert po (source, sourceId).
@@ -36,6 +38,13 @@
 - **drizzle-kit CLI i `dotenv/config` ładują tylko plik `.env`**, nie `.env.local` - dodano `dotenv-cli` jako devDependency i skrypty `db:push`/`db:seed` jawnie wskazują `dotenv -e .env.local --`.
 - JSON w SQLite: `text(col, { mode: "json" })` (rekomendacja Drizzle nad `blob` json) dla keywords/cpv/województw.
 - `worthApplying` enum w schemacie zawiera polskie znaki (`'ostrożnie'`) zgodnie z konwencją CLAUDE.md.
+
+## Notatki z Fazy 2
+
+- TED `page`/`limit` paginacja DZIAŁA poprawnie (zweryfikowane: strona 1 i 2 zwracają różne rekordy) - w przeciwieństwie do BZP.
+- Podczas testów wielokrotnych wywołań pod rząd TED API raz zwrócił `429` (rate limit) - dokładnie scenariusz obsłużony przez R7 (błąd jednego źródła nie blokuje drugiego). `MAX_PAGES` dla TED zmniejszone z 20 do 5, żeby ograniczyć ryzyko przy normalnym użytkowaniu (refresh z UI/crona, nie stress test).
+- Realny smoke test na żywych danych (2026-07-08): BZP ~25-26 rekordów (bieżące realne okno), TED 500 rekordów; drugie wywołanie refresh nie zduplikowało rekordów (upsert po `source`+`sourceId` działa poprawnie).
+- `onConflictDoUpdate({ target: [tenders.source, tenders.sourceId], ... })` - drizzle-orm poprawnie obsługuje złożony klucz unikalny jako target.
 
 ## Zależności
 
